@@ -2,7 +2,7 @@
 
 A beginner workout plan and training log. Open `index.html` in a browser; there is nothing to install.
 
-- Three full-body workouts (A, B, C) that take turns
+- Full body, upper body and lower body workouts; each type takes turns
 - Set logging with a rest timer
 - Suggests more weight once you reach the top of the rep range in every set
 - Progress chart, weekly streak and history

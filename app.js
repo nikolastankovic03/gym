@@ -8,6 +8,8 @@ let state = load();
 let tab = 'today';
 let current = 0;        // index of the exercise shown during a workout
 let chartExercise = null;
+const KINDS = { full: 'Full body', upper: 'Upper body', lower: 'Lower body' };
+let pickedKind = null;  // full, upper or lower, when chosen by hand on the Today screen
 let summary = null;     // the workout just finished
 let rest = null;        // { end, total }
 let audio = null;
@@ -64,10 +66,19 @@ function save() {
 function workoutOf(id) { return WORKOUTS.find((w) => w.id === id); }
 function goal() { return GOALS[state.settings.goal]; }
 
-function nextWorkout() {
+// After upper body comes lower body and the other way round. Full body follows full body.
+function suggestedKind() {
   const last = state.history[state.history.length - 1];
-  if (!last) return WORKOUTS[0];
-  return WORKOUTS[(WORKOUTS.findIndex((w) => w.id === last.workout) + 1) % WORKOUTS.length];
+  if (!last) return 'full';
+  return { upper: 'lower', lower: 'upper' }[workoutOf(last.workout).kind] || 'full';
+}
+
+function nextWorkout(kind = pickedKind || suggestedKind()) {
+  const list = WORKOUTS.filter((w) => w.kind === kind);
+  if (!list.length) return WORKOUTS[0];
+  const done = state.history.filter((h) => list.some((w) => w.id === h.workout));
+  if (!done.length) return list[0];
+  return list[(list.findIndex((w) => w.id === done[done.length - 1].workout) + 1) % list.length];
 }
 
 function range(ex) { return ex.type === 'time' ? TIME_RANGE : goal(); }
@@ -212,6 +223,7 @@ function viewToday() {
     ${weekStrip()}
     ${ring(sets, 0, `<strong>${sets}</strong><span class="muted">sets</span>`)}
     <section class="stack">
+      <div class="kinds" role="group" aria-label="Workout type">${Object.entries(KINDS).map(([id, name]) => `<button class="pick" data-act="kind" data-id="${id}" aria-pressed="${id === w.kind}">${name}</button>`).join('')}</div>
       <div><p class="muted">${whenText()}</p><h1>${w.name}</h1><p>${w.focus}. ${goal().note}.</p></div>
       <ul class="list">${w.items.map((id) => {
         const s = suggest(id);
@@ -295,12 +307,12 @@ function viewSummary() {
 function unitOf(id) { return { weight: 'kg', body: 'reps', time: 's' }[EXERCISES[id].type]; }
 
 function viewPlan() {
-  const next = nextWorkout().id;
+  const next = Object.keys(KINDS).map((k) => nextWorkout(k).id);
   return `<div class="stack">
-    <div><h1>Your plan</h1><p class="muted">Three full-body workouts that take turns. ${goal().note}, resting ${goal().rest} seconds between sets.</p></div>
+    <div><h1>Your plan</h1><p class="muted">Choose full, upper or lower body on the Today screen. Workouts of the same type take turns. ${goal().note}, resting ${goal().rest} seconds between sets.</p></div>
     <div class="stack plan-grid">
       ${WORKOUTS.map((w) => `<section class="panel stack">
-        <div><h2>${w.name}</h2><p class="muted">${w.focus}${w.id === next ? ' · up next' : ''}</p></div>
+        <div><h2>${w.name}</h2><p class="muted">${w.focus}${next.includes(w.id) ? ' · up next' : ''}</p></div>
         <ul class="list">${w.items.map((id) => {
           const ex = EXERCISES[id];
           return `<li><details><summary>${ex.name} <span class="muted small">${ex.muscle}</span></summary><p>${ex.how}</p><p class="muted">${ex.avoid}</p></details></li>`;
@@ -475,7 +487,11 @@ function setValue(i, field, value) {
 
 const actions = {
   tab(d) { tab = d.tab; summary = null; render(true); },
-  start(d) { startWorkout(d.id); summary = null; tab = 'today'; render(true); },
+  kind(d) {
+    pickedKind = d.id; render();
+    document.querySelector(`[data-act=kind][data-id=${d.id}]`).focus({ preventScroll: true });
+  },
+  start(d) { startWorkout(d.id); pickedKind = null; summary = null; tab = 'today'; render(true); },
   goto(d) { current = Number(d.i); render(true); },
   step(d) { const i = Number(d.i); setValue(i, d.field, activeSets()[i][d.field] + Number(d.by)); },
   check(d) {

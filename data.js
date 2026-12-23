@@ -53,13 +53,47 @@ const EXERCISES = {
     avoid: 'Do not let your elbows drift forward.' },
   pushdown:  { name: 'Triceps pushdown', muscle: 'Triceps', type: 'weight', step: 2.5,
     how: 'Elbows fixed by your sides. Push the cable down until your arms are straight.',
-    avoid: 'Do not lean your bodyweight over the handle.' }
+    avoid: 'Do not lean your bodyweight over the handle.' },
+
+  fly:       { name: 'Pec deck fly', muscle: 'Chest', type: 'weight', step: 2.5,
+    how: 'Set the handles level with mid-chest. Bring your arms together in a wide arc, pause, and open slowly.',
+    avoid: 'Do not let the weight pull your arms far behind your body.' },
+  facepull:  { name: 'Face pull', muscle: 'Rear shoulders', type: 'weight', step: 2.5,
+    how: 'Rope at face height. Pull it towards your forehead with your elbows high and hands apart.',
+    avoid: 'Do not lean back to move the weight. Keep it light.' },
+  hammer:    { name: 'Hammer curl', muscle: 'Biceps', type: 'weight', step: 1, per: 'per dumbbell',
+    how: 'Hold the dumbbells with palms facing each other. Curl up with elbows by your sides, lower slowly.',
+    avoid: 'Do not swing your body to start the rep.' },
+  overhead:  { name: 'Overhead triceps extension', muscle: 'Triceps', type: 'weight', step: 1,
+    how: 'Sit and hold one dumbbell overhead with both hands. Lower it behind your head, then straighten your arms.',
+    avoid: 'Do not arch your lower back or let your elbows spread wide.' },
+
+  legext:    { name: 'Leg extension', muscle: 'Front thighs', type: 'weight', step: 2.5,
+    how: 'Line your knees up with the machine’s pivot. Straighten your legs, pause, and lower slowly.',
+    avoid: 'Do not kick the weight up. Go lighter if your knees hurt.' },
+  calf:      { name: 'Calf raise machine', muscle: 'Calves', type: 'weight', step: 5,
+    how: 'Balls of your feet on the edge. Lower your heels for a stretch, then rise as high as you can.',
+    avoid: 'Do not bounce at the bottom.' },
+  hipthrust: { name: 'Hip thrust', muscle: 'Glutes', type: 'weight', step: 5,
+    how: 'Upper back on a bench, padded weight over your hips. Push through your heels until your body is flat like a table.',
+    avoid: 'Do not over-arch your lower back at the top.' },
+  backext:   { name: 'Back extension', muscle: 'Lower back', type: 'body',
+    how: 'Hips on the pad. Bend forward with a flat back, then rise until your body is in a straight line.',
+    avoid: 'Do not lean back past the straight line.' },
+  crunch:    { name: 'Cable crunch', muscle: 'Core', type: 'weight', step: 2.5,
+    how: 'Kneel and hold the rope beside your head. Curl your ribs towards your hips, then return slowly.',
+    avoid: 'Do not pull with your arms or sit back on your heels.' }
 };
 
+// kind: 'full', 'upper' or 'lower'. Workouts of the same kind take turns.
 const WORKOUTS = [
-  { id: 'A', name: 'Full Body A', focus: 'Push and legs', items: ['legpress', 'chestpress', 'row', 'shoulder', 'plank'] },
-  { id: 'B', name: 'Full Body B', focus: 'Back and hips', items: ['goblet', 'pulldown', 'incline', 'rdl', 'deadbug'] },
-  { id: 'C', name: 'Full Body C', focus: 'Arms and balance', items: ['legcurl', 'split', 'dbrow', 'lateral', 'curl', 'pushdown'] }
+  { id: 'A', kind: 'full', name: 'Full Body A', focus: 'Push and legs', items: ['legpress', 'chestpress', 'row', 'shoulder', 'plank'] },
+  { id: 'B', kind: 'full', name: 'Full Body B', focus: 'Back and hips', items: ['goblet', 'pulldown', 'incline', 'rdl', 'deadbug'] },
+  { id: 'C', kind: 'full', name: 'Full Body C', focus: 'Arms and balance', items: ['legcurl', 'split', 'dbrow', 'lateral', 'curl', 'pushdown'] },
+  { id: 'U1', kind: 'upper', name: 'Upper Body A', focus: 'Chest, back and arms', items: ['chestpress', 'row', 'shoulder', 'pulldown', 'curl', 'pushdown'] },
+  { id: 'U2', kind: 'upper', name: 'Upper Body B', focus: 'Chest, shoulders and arms', items: ['incline', 'dbrow', 'fly', 'facepull', 'hammer', 'overhead'] },
+  { id: 'L1', kind: 'lower', name: 'Lower Body A', focus: 'Thighs, calves and core', items: ['legpress', 'rdl', 'legext', 'calf', 'plank'] },
+  { id: 'L2', kind: 'lower', name: 'Lower Body B', focus: 'Glutes, hamstrings and core', items: ['hipthrust', 'goblet', 'legcurl', 'backext', 'crunch'] }
 ];
 
 const GOALS = {
