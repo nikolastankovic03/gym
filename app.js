@@ -186,6 +186,10 @@ function streak() {
 
 /* ---------- Views ---------- */
 
+// Pictures live in figures.js. If it did not load, the app still works without them.
+function picture(id) { return typeof figure === 'function' && FIGURES[id] ? figure(id, EXERCISES[id].name) : ''; }
+function thumb(id) { return typeof poseFrame === 'function' && FIGURES[id] ? poseFrame(id, 'b') : ''; }
+
 function ring(total, done, middle, nowFrom = -1, nowTo = -1) {
   let segments = '';
   for (let i = 0; i < total; i++) {
@@ -267,7 +271,7 @@ function viewWorkout() {
     ${done ? '' : '<p class="muted">Warm up first: 5 minutes of easy cardio, then one very light set of each exercise.</p>'}
     <div class="chips">${w.items.map((x, i) => `<button class="chip ${i === current ? 'active' : ''} ${a.log[x].every((q) => q.done) ? 'full' : ''}" data-act="goto" data-i="${i}" ${i === current ? 'aria-current="true"' : ''}>${EXERCISES[x].name}</button>`).join('')}</div>
     <div class="lift">
-      <div class="side">${ring(total, done, `<strong>${done}/${total}</strong><span class="muted small">sets done</span>`, done, done + left)}</div>
+      <div class="side">${ring(total, done, `<strong>${done}/${total}</strong><span class="muted small">sets done</span>`, done, done + left)}${picture(id)}</div>
       <section class="panel stack">
         <div><h1>${ex.name}</h1><p class="muted">${ex.muscle} · ${target(id)}${ex.per ? ` · kg ${ex.per}` : ''}</p></div>
         <p>${tip}</p>
@@ -315,7 +319,7 @@ function viewPlan() {
         <div><h2>${w.name}</h2><p class="muted">${w.focus}${next.includes(w.id) ? ' · up next' : ''}</p></div>
         <ul class="list">${w.items.map((id) => {
           const ex = EXERCISES[id];
-          return `<li><details><summary>${ex.name} <span class="muted small">${ex.muscle}</span></summary><p>${ex.how}</p><p class="muted">${ex.avoid}</p></details></li>`;
+          return `<li><details class="move"><summary>${thumb(id)}<span>${ex.name}<br><span class="muted small">${ex.muscle}</span></span></summary>${picture(id)}<p>${ex.how}</p><p class="muted">${ex.avoid}</p></details></li>`;
         }).join('')}</ul>
         ${state.active ? '' : `<button class="btn" data-act="start" data-id="${w.id}">Start this one</button>`}
       </section>`).join('')}
